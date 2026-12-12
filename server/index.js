@@ -63,7 +63,11 @@ function joinRoom(ws, message) {
     return;
   }
   const requestedId = typeof message.roomId === "string" ? message.roomId.toUpperCase() : "";
-  if (requestedId && !/^[A-F0-9]{12}$/.test(requestedId)) {\n    safeSend(ws, { type: "error", code: "INVALID_ROOM_ID", message: "房间号格式不正确" });\n    ws.close(1008, "Invalid room id");\n    return;\n  }\n  const roomId = requestedId || makeRoomId();
+  if (requestedId && !/^[A-F0-9]{12}$/.test(requestedId)) {
+    safeSend(ws, { type: "error", code: "INVALID_ROOM_ID", message: "房间号格式不正确" });
+    ws.close(1008, "Invalid room id");
+    return;
+  }\n  const roomId = requestedId || makeRoomId();
   let room = rooms.get(roomId);
   if (!room) {
     if (rooms.size >= MAX_ROOMS) {
