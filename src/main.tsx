@@ -13,6 +13,7 @@ function App() {
   const [roomId, setRoomId] = useState(new URLSearchParams(location.search).get("room") || "");
   const [joined, setJoined] = useState(false);
   const [connected, setConnected] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const [memberCount, setMemberCount] = useState(0);
   const [isHost, setIsHost] = useState(false);
   const [mediaUrl, setMediaUrl] = useState("");
@@ -46,18 +47,32 @@ function App() {
     if (!name) { setNotice("先填写昵称。"); return; }
     if (!createNew && !roomId.trim()) { setNotice("请输入房间号或使用邀请链接。"); return; }
     wsRef.current?.close();
+    setConnecting(true);
+    setConnected(false);
+    setJoined(false);
     const wsUrl = new URL(WS_URL);
     if (!createNew) wsUrl.searchParams.set("room", roomId.trim().toUpperCase());
     const ws = new WebSocket(wsUrl.toString());
     wsRef.current = ws;
     setNotice("正在连接房间…");
+    const connectTimeout = window.setTimeout(() => {
+      if (ws.readyState === WebSocket.CONNECTING) {
+        setNotice("连接超时：服务器 WebSocket 暂未响应，请稍后重试。");
+        setConnecting(false);
+        ws.close();
+      }
+    }, 10000);
     ws.onopen = () => {
+      window.clearTimeout(connectTimeout);
+      setConnecting(false);
       setConnected(true);
       localStorage.setItem("tw-nickname", name);
       ws.send(JSON.stringify({ type: "join", nickname: name, roomId: createNew ? "" : roomId.trim().toUpperCase() }));
     };
     ws.onmessage = (event) => {
-      const data: ServerMessage = JSON.parse(event.data);
+      let data: ServerMessage;
+      try { data = JSON.parse(event.data); }
+      catch { setNotice("服务器返回的数据无法识别，请刷新页面后重试。"); return; }
       if (data.type === "joined") {
         setJoined(true);
         setRoomId(data.roomId);
@@ -93,8 +108,19 @@ function App() {
         }
       }
     };
-    ws.onclose = () => { setConnected(false); setJoined(false); };
-    ws.onerror = () => setNotice("连接失败，请确认服务已启动后重试。");
+    ws.onclose = (event) => {
+      window.clearTimeout(connectTimeout);
+      setConnecting(false);
+      setConnected(false);
+      setJoined(false);
+      if (event.code !== 1000 && event.code !== 1005) {
+        setNotice("连接已断开（代码 " + event.code + (event.reason ? "：" + event.reason : "）"));
+      }
+    };
+    ws.onerror = () => {
+      setConnecting(false);
+      setNotice("WebSocket 连接失败。请检查网络，或稍后重试；如果持续失败，需要检查 Cloudflare Worker 日志。");
+    };
   }
 
   function applyPlayback(state: Playback) {
@@ -155,12 +181,13 @@ function App() {
       <label className="field-label" htmlFor="nickname">你的昵称</label>
       <input id="nickname" className="text-input" value={nickname} onChange={e => setNickname(e.target.value)} placeholder="输入昵称" maxLength={24} />
       <div className="join-actions">
-        <button className="primary-btn" onClick={() => connect(true)}>创建房间 <span>↗</span></button>
+        <button className="primary-btn" onClick={() => connect(true)} disabled={connecting}>{connecting ? "正在连接…" : "创建房间"} <span>{connecting ? "…" : "↗"}</span></button>
         <div className="join-existing">
           <input className="text-input" value={roomId} onChange={e => setRoomId(e.target.value.toUpperCase())} placeholder="输入房间号" maxLength={12} />
           <button className="secondary-btn" onClick={() => connect(false)}>加入</button>
         </div>
       </div>
+      <div className="status-strip" role="status" aria-live="polite">{notice}</div>
       <div className="privacy-note"><span>●</span> 每个房间最多 2 人 · 无需注册</div>
     </section> : <section className="room-layout">
       <div className="main-column">
