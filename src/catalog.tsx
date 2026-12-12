@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 type Source = { id: string; name: string; api: string; enabled: boolean };
 type Movie = {
@@ -61,14 +61,12 @@ export function CatalogPage() {
   const [sourceApi, setSourceApi] = useState("");
   const [importText, setImportText] = useState("");
   const [keyword, setKeyword] = useState("");
-  const [category, setCategory] = useState("全部");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("添加公开可访问的苹果 CMS JSON API，或导入兼容的 TVBox JSON 配置。");
   const [results, setResults] = useState<Movie[]>([]);
   const [selected, setSelected] = useState<Movie | null>(null);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [detailBusy, setDetailBusy] = useState(false);
-  const [activeEpisode, setActiveEpisode] = useState("");
 
   const enabledSources = useMemo(() => sources.filter(s => s.enabled), [sources]);
   function save(next: Source[]) {
@@ -135,7 +133,7 @@ export function CatalogPage() {
     setStatus(`搜索完成：${all.length} 条去重结果，${enabledSources.length - errors.length}/${enabledSources.length} 个接口响应。${errors.length ? " 部分接口失败，可能是跨域限制、接口失效或限流。" : ""}`);
   }
   async function openMovie(movie: Movie) {
-    setSelected(movie); setEpisodes([]); setActiveEpisode(""); setDetailBusy(true);
+    setSelected(movie); setEpisodes([]); setDetailBusy(true);
     try {
       const url = apiUrl(sources.find(s => s.id === movie.sourceId)!.api, { ac: "detail", ids: movie.id });
       const response = await fetch(url);
