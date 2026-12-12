@@ -16,7 +16,7 @@ type Episode = { name: string; url: string };
 
 const STORAGE_KEY = "tw-catalog-sources-v1";
 const isHttpUrl = (value: string) => {
-  try { const u = new URL(value); return u.protocol === "http:" || u.protocol === "https:"; }
+  try { const u = new URL(value); const host = u.hostname.toLowerCase(); const privateHost = host === "localhost" || host.endsWith(".local") || host === "::1" || host === "0.0.0.0" || /^127\\./.test(host) || /^10\\./.test(host) || /^192\\.168\\./.test(host) || /^169\\.254\\./.test(host) || /^172\\.(1[6-9]|2[0-9]|3[01])\\./.test(host); return (u.protocol === "http:" || u.protocol === "https:") && !privateHost; }
   catch { return false; }
 };
 const text = (value: unknown) => typeof value === "string" || typeof value === "number" ? String(value) : "";
