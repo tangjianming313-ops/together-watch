@@ -155,7 +155,7 @@ function App() {
       <div className="join-actions">
         <button className="primary-btn" onClick={() => connect(true)}>创建房间 <span>↗</span></button>
         <div className="join-existing">
-          <input className="text-input" value={roomId} onChange={e => setRoomId(e.target.value.toUpperCase())} placeholder="输入房间号" maxLength={8} />
+          <input className="text-input" value={roomId} onChange={e => setRoomId(e.target.value.toUpperCase())} placeholder="输入房间号" maxLength={12} />
           <button className="secondary-btn" onClick={() => connect(false)}>加入</button>
         </div>
       </div>
