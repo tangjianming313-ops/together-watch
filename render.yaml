@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: together-watch
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
