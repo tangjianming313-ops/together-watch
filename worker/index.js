@@ -74,11 +74,6 @@ export class Room extends DurableObject {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ id: crypto.randomUUID(), nickname: "", lastChatAt: 0, roomId });
 
-    const playback = await this.ctx.storage.get("playback") || {
-      paused: true, currentTime: 0, playbackRate: 1, changedAt: Date.now()
-    };
-    const mediaUrl = await this.ctx.storage.get("mediaUrl") || "";
-
     return new Response(null, { status: 101, webSocket: client });
   }
 
