@@ -167,7 +167,7 @@ function App() {
           <button className="secondary-btn compact" onClick={copyInvite}>复制邀请链接</button>
         </div>
         <div className="player panel">
-          {mediaUrl ? <video ref={videoRef} src={mediaUrl} controls playsInline onPlay={publishPlayback} onPause={publishPlayback} onSeeked={publishPlayback} onRateChange={publishPlayback} /> :
+          {mediaUrl ? <video ref={videoRef} src={mediaUrl} controls playsInline onLoadedMetadata={() => applyPlayback(playback)} onPlay={publishPlayback} onPause={publishPlayback} onSeeked={publishPlayback} onRateChange={publishPlayback} /> :
             <div className="player-empty"><div className="play-symbol">▶</div><h3>准备好一起看了吗？</h3><p>由房主粘贴双方有权观看的视频直链。</p></div>}
           <div className="media-share">
             <input className="text-input" value={urlInput} onChange={e => setUrlInput(e.target.value)} placeholder="粘贴 MP4 / WebM 等可公开访问的视频直链" />
