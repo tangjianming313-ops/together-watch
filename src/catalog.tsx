@@ -31,18 +31,15 @@ function apiUrl(base: string, params: Record<string, string>) {
 }
 function parseEpisodes(raw: string): Episode[] {
   if (!raw) return [];
-  return raw.split("$$").flatMap((line, index) => {
-    const sep = line.indexOf("$");
-    if (sep < 0) return [];
-    const name = line.slice(0, sep).trim() || `线路 ${index + 1}`;
-    return line.slice(sep + 1).split("#").flatMap((entry) => {
+  return raw.split("$$").flatMap((line, groupIndex) =>
+    line.split("#").flatMap((entry) => {
       const p = entry.indexOf("$");
       if (p < 0) return [];
-      const episodeName = entry.slice(0, p).trim() || name;
+      const episodeName = entry.slice(0, p).trim() || `第 ${groupIndex + 1} 集`;
       const url = entry.slice(p + 1).trim();
-      return isHttpUrl(url) ? [{ name: episodeName, url }] : [];
-    });
-  });
+      return isHttpUrl(url) ? [{ name: `线路 ${groupIndex + 1} · ${episodeName}`, url }] : [];
+    })
+  );
 }
 function normalizeMovie(item: any, source: Source): Movie | null {
   const id = text(item?.vod_id ?? item?.id ?? item?.url);
