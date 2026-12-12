@@ -161,12 +161,12 @@ export class Room extends DurableObject {
 
   async webSocketClose(ws) {
     const member = ws.deserializeAttachment() || {};
-    const sockets = this.ctx.getWebSockets();
-    if (sockets.length <= 1) {
-      this.ctx.storage.deleteAll();
+    const remaining = this.ctx.getWebSockets().filter((socket) => socket !== ws);
+    if (remaining.length === 0) {
+      await this.ctx.storage.deleteAll();
     } else {
-      this.broadcast({ type: "member-left", nickname: member.nickname || "访客", count: sockets.length - 1 });
-      this.broadcast({ type: "presence", count: sockets.length - 1 });
+      this.broadcast({ type: "member-left", nickname: member.nickname || "访客", count: remaining.length }, ws);
+      this.broadcast({ type: "presence", count: remaining.length }, ws);
     }
   }
 
