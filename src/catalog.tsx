@@ -141,11 +141,11 @@ export function CatalogPage() {
     if (!q) { setArchiveStatus("先输入影片名称。"); return; }
     setArchiveBusy(true); setArchiveResults([]);
     try {
-      const params = new URLSearchParams({
-        q: `title:("${q.replace(/["\\\\]/g, " ")}") AND mediatype:movies`,
-        "fl[]": "identifier", "fl[]": "title", rows: "24", page: "1", output: "json"
-      });
-      params.delete("fl[]");
+      const params = new URLSearchParams();
+      params.set("q", `title:("${q.replace(/["\\\\]/g, " ")}") AND mediatype:movies`);
+      params.set("rows", "24");
+      params.set("page", "1");
+      params.set("output", "json");
       params.append("fl[]", "identifier");
       params.append("fl[]", "title");
       params.append("fl[]", "year");
