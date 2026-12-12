@@ -1,0 +1,5 @@
+# 将 watch.example.com 替换为你自己的域名
+watch.example.com {
+    encode zstd gzip
+    reverse_proxy app:3001
+}
