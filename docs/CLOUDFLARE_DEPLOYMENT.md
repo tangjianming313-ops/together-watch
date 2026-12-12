@@ -10,7 +10,7 @@
 
 ## 1. 创建 Cloudflare 账号
 
-在 https://dash.cloudflare.com/ 注册或登录。免费套餐可先用于开发测试；实际使用量和 Durable Objects 计费/配额以账户控制台当时显示为准。
+在 https://dash.cloudflare.com/ 注册或登录。Workers Free 可用于初期测试，当前官方文档列出的免费额度包括 Workers 100,000 次请求/天、SQLite Durable Objects 100,000 次请求/天及 13,000 GB-s/天持续时间额度；免费 SQLite 存储总额度为 5 GB。超出免费额度、规则调整或启用付费计划可能产生费用，部署前请在控制台查看当前价格并设置 Spending Limit。详见 [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)、[Durable Objects limits](https://developers.cloudflare.com/durable-objects/platform/limits/) 和 [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/)。
 
 ## 2. 连接 GitHub 仓库
 
