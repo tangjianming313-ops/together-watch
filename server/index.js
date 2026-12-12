@@ -14,6 +14,7 @@ const PORT = Number(process.env.PORT || 3001);
 const HEARTBEAT_MS = 25_000;
 const MAX_CHAT_LENGTH = 300;
 const MAX_ROOM_NAME = 24;
+const MAX_ROOMS = 1000;
 
 app.disable("x-powered-by");
 app.get("/health", (_req, res) => res.json({ ok: true, service: "together-watch", rooms: rooms.size }));
@@ -57,10 +58,19 @@ function validMediaUrl(value) {
 }
 
 function joinRoom(ws, message) {
+  if (ws.roomId) {
+    safeSend(ws, { type: "error", code: "ALREADY_JOINED", message: "当前连接已经加入房间" });
+    return;
+  }
   const requestedId = typeof message.roomId === "string" ? message.roomId.toUpperCase() : "";
   const roomId = requestedId || makeRoomId();
   let room = rooms.get(roomId);
   if (!room) {
+    if (rooms.size >= MAX_ROOMS) {
+      safeSend(ws, { type: "error", code: "SERVER_BUSY", message: "当前房间数量已达上限，请稍后再试" });
+      ws.close(1013, "Server busy");
+      return;
+    }
     if (requestedId) {
       safeSend(ws, { type: "error", code: "ROOM_NOT_FOUND", message: "房间不存在或已关闭" });
       ws.close(1008, "Room not found");
