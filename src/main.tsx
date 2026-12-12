@@ -46,7 +46,9 @@ function App() {
     if (!name) { setNotice("先填写昵称。"); return; }
     if (!createNew && !roomId.trim()) { setNotice("请输入房间号或使用邀请链接。"); return; }
     wsRef.current?.close();
-    const ws = new WebSocket(WS_URL);
+    const wsUrl = new URL(WS_URL);
+    if (!createNew) wsUrl.searchParams.set("room", roomId.trim().toUpperCase());
+    const ws = new WebSocket(wsUrl.toString());
     wsRef.current = ws;
     setNotice("正在连接房间…");
     ws.onopen = () => {
