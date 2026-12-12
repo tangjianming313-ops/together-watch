@@ -22,7 +22,7 @@ app.use(express.static(path.resolve(__dirname, "../dist"), { maxAge: "1h", etag:
 app.get("*", (_req, res) => res.sendFile(path.resolve(__dirname, "../dist/index.html")));
 
 function makeRoomId() {
-  return randomBytes(4).toString("hex").toUpperCase();
+  return randomBytes(6).toString("hex").toUpperCase();
 }
 
 function safeSend(ws, payload) {
@@ -63,7 +63,7 @@ function joinRoom(ws, message) {
     return;
   }
   const requestedId = typeof message.roomId === "string" ? message.roomId.toUpperCase() : "";
-  const roomId = requestedId || makeRoomId();
+  if (requestedId && !/^[A-F0-9]{12}$/.test(requestedId)) {\n    safeSend(ws, { type: "error", code: "INVALID_ROOM_ID", message: "房间号格式不正确" });\n    ws.close(1008, "Invalid room id");\n    return;\n  }\n  const roomId = requestedId || makeRoomId();
   let room = rooms.get(roomId);
   if (!room) {
     if (rooms.size >= MAX_ROOMS) {
