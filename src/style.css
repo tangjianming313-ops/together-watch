@@ -137,3 +137,5 @@ footer{height:60px;border-top:1px solid #ffffff0c;display:flex;align-items:cente
  .catalog-results{order:2}
  .movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
+
+.topbar-actions{display:flex;align-items:center;gap:16px}
