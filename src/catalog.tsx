@@ -13,6 +13,7 @@ type Movie = {
   raw: Record<string, any>;
 };
 type Episode = { name: string; url: string };
+type ArchiveItem = { identifier: string; title: string; year?: string; description?: string; licenseurl?: string; mediatype?: string };
 
 const STORAGE_KEY = "tw-catalog-sources-v1";
 const isHttpUrl = (value: string) => {
@@ -67,6 +68,9 @@ export function CatalogPage() {
   const [selected, setSelected] = useState<Movie | null>(null);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [detailBusy, setDetailBusy] = useState(false);
+  const [archiveResults, setArchiveResults] = useState<ArchiveItem[]>([]);
+  const [archiveBusy, setArchiveBusy] = useState(false);
+  const [archiveStatus, setArchiveStatus] = useState("可搜索 Internet Archive 的公开目录；条目版权与播放权限需逐项核验。");
 
   const enabledSources = useMemo(() => sources.filter(s => s.enabled), [sources]);
   function save(next: Source[]) {
@@ -132,6 +136,32 @@ export function CatalogPage() {
     setBusy(false);
     setStatus(`搜索完成：${all.length} 条去重结果，${enabledSources.length - errors.length}/${enabledSources.length} 个接口响应。${errors.length ? " 部分接口失败，可能是跨域限制、接口失效或限流。" : ""}`);
   }
+  async function searchArchive() {
+    const q = keyword.trim();
+    if (!q) { setArchiveStatus("先输入影片名称。"); return; }
+    setArchiveBusy(true); setArchiveResults([]);
+    try {
+      const params = new URLSearchParams();
+      params.set("q", `title:("${q.replace(/["\\\\]/g, " ")}") AND mediatype:movies`);
+      params.set("rows", "24");
+      params.set("page", "1");
+      params.set("output", "json");
+      params.append("fl[]", "identifier");
+      params.append("fl[]", "title");
+      params.append("fl[]", "year");
+      params.append("fl[]", "description");
+      params.append("fl[]", "licenseurl");
+      params.append("fl[]", "mediatype");
+      const response = await fetch("https://archive.org/advancedsearch.php?" + params.toString(), { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const json = await response.json();
+      const docs = Array.isArray(json?.response?.docs) ? json.response.docs : [];
+      setArchiveResults(docs.filter((item: any) => item?.identifier && item?.title));
+      setArchiveStatus(`搜索完成：找到 ${docs.length} 条公开目录记录。请打开条目核验许可和可播放文件。`);
+    } catch (error: any) {
+      setArchiveStatus("搜索失败：" + (error?.message || "网络请求失败") + "。请稍后重试。");
+    } finally { setArchiveBusy(false); }
+  }
   async function openMovie(movie: Movie) {
     setSelected(movie); setEpisodes([]); setDetailBusy(true);
     try {
@@ -166,6 +196,7 @@ export function CatalogPage() {
         <button className="primary-btn" disabled={busy} onClick={search}>{busy ? "搜索中…" : "搜索全部接口"}</button>
       </div>
       <div className="catalog-status" role="status">{status}</div>
+      <div className="catalog-status archive-search"><b>公共档案库搜索</b><button className="secondary-btn" disabled={archiveBusy} onClick={searchArchive}>{archiveBusy ? "搜索中…" : "搜索 Internet Archive"}</button><span>{archiveStatus}</span></div>
     </section>
     <section className="catalog-grid">
       <aside className="panel source-manager">
@@ -199,6 +230,7 @@ export function CatalogPage() {
             {episodes.map((ep,i)=><div className="episode-row" key={ep.url+i}><span>{ep.name}</span><button className="primary-btn" onClick={()=>bringToRoom(ep.url)}>带入双人房间</button></div>)}
           </div>}
         </div> : <div className="result-heading"><div><div className="eyebrow">SEARCH RESULTS</div><h2>搜索结果</h2></div><span>{results.length} 条</span></div>}
+        {!selected && archiveResults.length > 0 && <section className="archive-results"><div className="result-heading"><div><div className="eyebrow">INTERNET ARCHIVE</div><h2>公共档案结果</h2></div><span>{archiveResults.length} 条</span></div><div className="archive-list">{archiveResults.map(item=><article className="panel archive-card" key={item.identifier}><b>{item.title}</b><small>{item.year || "年份未知"} · {item.mediatype || "档案条目"} · {item.identifier}</small><p>{item.description ? String(item.description).slice(0,220) : "暂无简介"}</p><small>许可信息：{item.licenseurl || "未提供，请打开档案页核验"}</small><a className="secondary-btn compact" href={`https://archive.org/details/${encodeURIComponent(item.identifier)}`} target="_blank" rel="noreferrer">查看档案与许可</a></article>)}</div></section>}
         {!selected && <div className="movie-grid">
           {results.map(movie=><article className="movie-card" key={movie.sourceId+movie.id}>
             {movie.pic && isHttpUrl(movie.pic) ? <img src={movie.pic} alt="" loading="lazy" referrerPolicy="no-referrer"/> : <div className="movie-placeholder">TW</div>}
