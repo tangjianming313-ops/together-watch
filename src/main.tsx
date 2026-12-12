@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { CatalogPage } from "./catalog";
 
 type ChatItem = { id: string; nickname: string; text: string; sentAt: number };
 type Playback = { paused: boolean; currentTime: number; playbackRate: number; changedAt: number };
@@ -17,7 +18,7 @@ function App() {
   const [memberCount, setMemberCount] = useState(0);
   const [isHost, setIsHost] = useState(false);
   const [mediaUrl, setMediaUrl] = useState("");
-  const [urlInput, setUrlInput] = useState("");
+  const [urlInput, setUrlInput] = useState(() => new URLSearchParams(location.search).get("video") || "");
   const [messages, setMessages] = useState<ChatItem[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [notice, setNotice] = useState("创建房间后，把邀请链接发给另一位观众。");
@@ -171,7 +172,7 @@ function App() {
   return <main className="shell">
     <header className="topbar">
       <a className="brand" href="/"><span className="brand-mark">TW</span><span>TOGETHER<span className="brand-light"> WATCH</span></span></a>
-      <span className={"connection " + (connected ? "online" : "")}><i />{connected ? "已连接" : "未连接"}</span>
+      <div className="topbar-actions"><a className="secondary-btn compact" href="/catalog">影视资源</a><span className={"connection " + (connected ? "online" : "")}><i />{connected ? "已连接" : "未连接"}</span></div>
     </header>
 
     {!joined ? <section className="welcome panel">
@@ -268,4 +269,4 @@ function EmbedTest() {
   </main>;
 }
 
-createRoot(document.getElementById("root")!).render(<React.StrictMode>{location.pathname === "/embed-test" ? <EmbedTest /> : <App />}</React.StrictMode>);
+createRoot(document.getElementById("root")!).render(<React.StrictMode>{location.pathname === "/embed-test" ? <EmbedTest /> : location.pathname === "/catalog" ? <CatalogPage /> : <App />}</React.StrictMode>);
