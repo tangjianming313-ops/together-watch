@@ -72,7 +72,7 @@ export class Room extends DurableObject {
     const client = pair[0];
     const server = pair[1];
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ id: crypto.randomUUID(), nickname: "", lastChatAt: 0 });
+    server.serializeAttachment({ id: crypto.randomUUID(), nickname: "", lastChatAt: 0, roomId });
 
     const playback = await this.ctx.storage.get("playback") || {
       paused: true, currentTime: 0, playbackRate: 1, changedAt: Date.now()
@@ -105,7 +105,6 @@ export class Room extends DurableObject {
       }
       member.nickname = String(message.nickname || "访客").trim().slice(0, 24) || "访客";
       ws.serializeAttachment(member);
-      const roomId = new URL(this.ctx.getWebSockets()[0] ? "https://room.invalid" : "https://room.invalid").pathname;
       const playback = await this.ctx.storage.get("playback") || {
         paused: true, currentTime: 0, playbackRate: 1, changedAt: Date.now()
       };
@@ -115,8 +114,8 @@ export class Room extends DurableObject {
         const data = socket.deserializeAttachment() || {};
         return { id: data.id, nickname: data.nickname || "访客" };
       });
-      ws.send(JSON.stringify({ type: "joined", memberId: member.id, roomId: this.env.ROOM_ID || "", isHost: current.length === 1 }));
-      ws.send(JSON.stringify({ type: "room-state", roomId: this.env.ROOM_ID || "", members, playback, mediaUrl, updatedAt: Date.now() }));
+      ws.send(JSON.stringify({ type: "joined", memberId: member.id, roomId: member.roomId || "", isHost: current.length === 1 }));
+      ws.send(JSON.stringify({ type: "room-state", roomId: member.roomId || "", members, playback, mediaUrl, updatedAt: Date.now() }));
       this.broadcast({ type: "presence", count: current.length }, ws);
       return;
     }
@@ -160,7 +159,7 @@ export class Room extends DurableObject {
     }
   }
 
-  webSocketClose(ws) {
+  async webSocketClose(ws) {
     const member = ws.deserializeAttachment() || {};
     const sockets = this.ctx.getWebSockets();
     if (sockets.length <= 1) {
