@@ -20,12 +20,10 @@ export default {
         return new Response("Invalid room id", { status: 400 });
       }
       const room = env.ROOMS.get(env.ROOMS.idFromName(roomId));
-      const target = new URL(request.url);
-      target.searchParams.set("room", roomId);
-      target.searchParams.set("new", isNewRoom ? "1" : "0");
       const headers = new Headers(request.headers);
       headers.set("x-room-id", roomId);
-      return room.fetch(new Request(target, { method: "GET", headers }));
+      headers.set("x-room-new", isNewRoom ? "1" : "0");
+      return room.fetch(new Request(request, { headers }));
     }
     return env.ASSETS.fetch(request);
   }
@@ -42,9 +40,8 @@ export class Room extends DurableObject {
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
       return new Response("WebSocket upgrade required", { status: 426 });
     }
-    const url = new URL(request.url);
-    const roomId = url.searchParams.get("room") || "";
-    const isNewRoom = url.searchParams.get("new") === "1";
+    const roomId = request.headers.get("x-room-id") || "";
+    const isNewRoom = request.headers.get("x-room-new") === "1";
     if (!/^[A-F0-9]{12}$/.test(roomId)) {
       return new Response("Invalid room id", { status: 400 });
     }
