@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 import { CatalogPage } from "./catalog";
+import Hls from "hls.js";
 
 type ChatItem = { id: string; nickname: string; text: string; sentAt: number };
 type Playback = { paused: boolean; currentTime: number; playbackRate: number; changedAt: number };
@@ -33,6 +34,47 @@ function App() {
     const ws = wsRef.current;
     return () => ws?.close();
   }, []);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !mediaUrl) return;
+
+    const isHls = (() => {
+      try {
+        const parsed = new URL(mediaUrl);
+        return /\.m3u8$/i.test(parsed.pathname) || /(?:^|[?&])format=m3u8(?:&|$)/i.test(parsed.search);
+      } catch { return /\.m3u8(?:$|[?#])/i.test(mediaUrl); }
+    })();
+
+    let hls: Hls | null = null;
+    video.removeAttribute("src");
+    video.load();
+
+    if (isHls && Hls.isSupported()) {
+      hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MEDIA_ATTACHED, () => hls?.loadSource(mediaUrl));
+      hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (data.fatal) {
+          setNotice("HLS 视频加载失败：" + data.details + "。请检查播放地址、跨域设置或来源是否仍可访问。");
+          hls?.destroy();
+          hls = null;
+        }
+      });
+    } else if (isHls && video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = mediaUrl;
+    } else if (isHls) {
+      setNotice("当前浏览器不支持 HLS 播放。请使用支持 MediaSource 的最新版 Chrome，或更换 MP4/WebM 直链。");
+    } else {
+      video.src = mediaUrl;
+    }
+
+    return () => {
+      hls?.destroy();
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [mediaUrl]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -197,7 +239,7 @@ function App() {
           <button className="secondary-btn compact" onClick={copyInvite}>复制邀请链接</button>
         </div>
         <div className="player panel">
-          {mediaUrl ? <video ref={videoRef} src={mediaUrl} controls playsInline onLoadedMetadata={() => applyPlayback(playback)} onPlay={publishPlayback} onPause={publishPlayback} onSeeked={publishPlayback} onRateChange={publishPlayback} /> :
+          {mediaUrl ? <video ref={videoRef} controls playsInline onLoadedMetadata={() => applyPlayback(playback)} onPlay={publishPlayback} onPause={publishPlayback} onSeeked={publishPlayback} onRateChange={publishPlayback} onError={() => setNotice("视频无法播放：可能是格式不兼容、地址失效、跨域限制或来源禁止网页播放。")} /> :
             <div className="player-empty"><div className="play-symbol">▶</div><h3>准备好一起看了吗？</h3><p>由房主粘贴双方有权观看的视频直链。</p></div>}
           <div className="media-share">
             <input className="text-input" value={urlInput} onChange={e => setUrlInput(e.target.value)} placeholder="粘贴 MP4 / WebM 等可公开访问的视频直链" />
