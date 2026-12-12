@@ -172,7 +172,7 @@ function App() {
   return <main className="shell">
     <header className="topbar">
       <a className="brand" href="/"><span className="brand-mark">TW</span><span>TOGETHER<span className="brand-light"> WATCH</span></span></a>
-      <span className={"connection " + (connected ? "online" : "")}><i />{connected ? "已连接" : "未连接"}</span>
+      <div className="topbar-actions"><a className="secondary-btn compact" href="/catalog">影视资源</a><span className={"connection " + (connected ? "online" : "")}><i />{connected ? "已连接" : "未连接"}</span></div>
     </header>
 
     {!joined ? <section className="welcome panel">
