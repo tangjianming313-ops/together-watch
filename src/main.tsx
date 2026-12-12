@@ -197,4 +197,46 @@ function App() {
   </main>;
 }
 
-createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);
+
+function EmbedTest() {
+  const [shareUrl, setShareUrl] = useState("");
+  const [testedUrl, setTestedUrl] = useState("");
+  const [error, setError] = useState("");
+  function loadPage(event: React.FormEvent) {
+    event.preventDefault();
+    let parsed: URL;
+    try { parsed = new URL(shareUrl.trim()); }
+    catch { setError("请输入完整的 https:// 分享链接。"); return; }
+    if (parsed.protocol !== "https:" || parsed.hostname !== "novelquickapp.com") {
+      setError("目前只允许测试红果分享页域名 novelquickapp.com。"); return;
+    }
+    setError("");
+    setTestedUrl(parsed.toString());
+  }
+  return <main className="shell">
+    <header className="topbar">
+      <a className="brand" href="/"><span className="brand-mark">TW</span><span>TOGETHER<span className="brand-light"> WATCH</span></span></a>
+      <a className="secondary-btn compact" href="/">返回双人房间</a>
+    </header>
+    <section className="embed-test panel">
+      <div className="eyebrow">HONGGUO · EMBED COMPATIBILITY TEST</div>
+      <h1>红果网页嵌入测试</h1>
+      <p className="intro">在下方粘贴你从 Chrome 地址栏复制的红果分享播放页完整链接。链接只在当前浏览器页面使用，不会发送到我们的服务器或保存到仓库。</p>
+      <form className="embed-form" onSubmit={loadPage}>
+        <label className="field-label" htmlFor="hongguo-url">红果网页播放链接</label>
+        <textarea id="hongguo-url" className="text-input embed-url" value={shareUrl} onChange={e=>setShareUrl(e.target.value)} placeholder="https://novelquickapp.com/hongguo/..." />
+        <button className="primary-btn" type="submit">在下方测试嵌入</button>
+        {error && <p className="embed-error">{error}</p>}
+      </form>
+      <div className="embed-result">
+        <div className="section-title"><h3>嵌入测试窗口</h3><span>{testedUrl ? "已加载请求" : "等待链接"}</span></div>
+        {testedUrl ? <iframe title="红果网页嵌入兼容性测试" src={testedUrl} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : <div className="embed-placeholder">粘贴播放页链接后，这里会尝试加载红果网页。</div>}
+      </div>
+      <div className="embed-warning"><b>如何判断：</b>如果窗口内能显示画面并播放，说明浏览器层面可能允许嵌入；如果出现空白、拒绝连接或控制台 frame/CSP 错误，则可能被网站安全策略阻止。即使技术上能嵌入，也仍需红果或版权方授权，才能正式提供第三方同步观看。</div>
+      <p className="embed-privacy">请勿把含有个人账号、设备标识或加密追踪参数的链接公开发给他人。测试页面不会把链接写入房间或同步给另一位观众。</p>
+    </section>
+    <footer><span>TOGETHER WATCH <span className="footer-muted">· EMBED TEST</span></span><span>仅做浏览器兼容性验证，不代表已获内容授权</span></footer>
+  </main>;
+}
+
+createRoot(document.getElementById("root")!).render(<React.StrictMode>{location.pathname === "/embed-test" ? <EmbedTest /> : <App />}</React.StrictMode>);
