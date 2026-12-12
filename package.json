@@ -8,7 +8,8 @@
     "dev:web": "vite --host 0.0.0.0",
     "dev:server": "node --watch server/index.js",
     "build": "tsc -b && vite build",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -25,6 +26,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.2",
     "typescript": "~5.7.2",
-    "vite": "^6.0.7"
+    "vite": "^6.0.7",
+    "wrangler": "^4.0.0"
   }
 }
