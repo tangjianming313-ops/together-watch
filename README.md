@@ -15,6 +15,10 @@
 - [ ] 断线自动重连与房间恢复
 - [ ] 数据持久化与多实例共享状态
 - [x] 红果网页 iframe 兼容性测试页（需用户在页面内粘贴分享链接）
+- [x] Cloudflare Workers + Durable Objects 后端迁移配置
+- [x] 红果网页 iframe 兼容性测试页
+- [ ] Cloudflare 账户连接与线上部署
+- [ ] 双设备真实联机验收
 - [ ] 红果官方接入/授权验证
 
 ## 红果网页嵌入测试
@@ -30,14 +34,17 @@
 ## 技术架构
 
 - 前端：React + TypeScript + Vite
-- 后端：Node.js + Express + WebSocket
-- 房间状态：单实例内存状态
-- 部署：VPS + Docker Compose + Caddy（自动 HTTPS）
+- 后端（Cloudflare 部署）：Cloudflare Workers + Durable Objects WebSocket
+- 旧版自托管后端：Node.js + Express + WebSocket
+- 房间状态（Cloudflare）：Durable Object SQLite Storage + WebSocket 会话
+- 旧版自托管房间状态：单实例内存状态
+- 部署（推荐）：Cloudflare Workers + Static Assets + Durable Objects（workers.dev 域名）
+- 旧版部署：VPS + Docker Compose + Caddy（自动 HTTPS）
 - 房间邀请码：12 位十六进制随机码
 
 ## 部署
 
-参阅 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)。不必连接 Render；需要一台公网 VPS 和一个域名。GitHub Pages 不能运行本项目所需的 WebSocket 服务端。
+Cloudflare 部署参阅 [docs/CLOUDFLARE_DEPLOYMENT.md](docs/CLOUDFLARE_DEPLOYMENT.md)。无需 Render、VPS 或自定义域名。旧版自托管方式参阅 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)。
 
 ## 安全与运行限制
 
